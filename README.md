@@ -39,9 +39,10 @@ make clean
 
 ### Haiku OS Packaging (`.hpkg`)
 
-On Haiku OS (with GCC and wxWidgets installed, e.g. `wxgtk` or `wxqt` via `pkgman`):
+On Haiku OS (with GCC and wxWidgets installed via `pkgman` — `wxqt_devel` is recommended on Haiku, or `wxgtk_devel`):
 
 ```bash
+pkgman install wxqt_devel
 make hpkg
 # Install system-wide or for the current user:
 pkgman install build/wxfirstwork-2.0.0-1-x86_64.hpkg
@@ -55,7 +56,7 @@ The package installs:
 - `data/licenses/wxfirstwork License` and `documentation/packages/wxfirstwork/LICENSE`
 - `documentation/man/man1/wxfirstwork.1` and `documentation/packages/wxfirstwork/README.md`
 
-You can override `PKG_REV`, `HPKG_ARCH`, `HPKG_PACKAGER`, `HPKG_VENDOR`, `HPKG_LICENSE`, `HPKG_OUT`, `HPKG_EXTRA_REQUIRES`, or `HPKG_SKIP_AUTO_WX_REQUIRES=1` when calling `make hpkg`.
+You can override `PKG_REV`, `HPKG_ARCH`, `HPKG_PACKAGER`, `HPKG_VENDOR`, `HPKG_LICENSE`, `HPKG_WX_PKG` (`wxqt_devel` or `wxgtk_devel`), `HPKG_OUT`, `HPKG_EXTRA_REQUIRES`, or `HPKG_SKIP_AUTO_WX_REQUIRES=1` when calling `make hpkg`.
 
 Read the manual page directly with `man -l wxfirstwork.1`.
 

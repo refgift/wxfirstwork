@@ -21,6 +21,7 @@ Environment overrides:
   HPKG_PACKAGER            Packager "Name <email>" (default: git config or repo author)
   HPKG_VENDOR              Vendor string in .PackageInfo (default: "licensetest.ai")
   HPKG_LICENSE             License name in .PackageInfo & data/licenses/ (default: "wxfirstwork License")
+  HPKG_WX_PKG              wxWidgets package requirement (default: auto wxqt_devel/wxgtk_devel, prefers wxqt_devel)
   HPKG_OUT                 Output .hpkg path (default: build/wxfirstwork-<ver>-<rev>-<arch>.hpkg)
   HPKG_SKIP_AUTO_WX_REQUIRES=1  Omit auto-detected lib:libwx_* entries from requires
   HPKG_EXTRA_REQUIRES      Additional newline- or space-separated requires entries
@@ -122,26 +123,40 @@ fi
 
 # Auto-detect linked wxWidgets libraries from ELF DT_NEEDED entries (falling back to
 # wx-config --libs if readelf is unavailable) and translate to Haiku `lib:` tokens
-# (e.g., libwx_baseu-3.4.so.0 -> lib:libwx_baseu_3.4).
-REQUIRES_LINES=$'\thaiku\n'
-if [[ "${HPKG_SKIP_AUTO_WX_REQUIRES:-0}" != "1" ]]; then
-    WX_TOKENS=""
-    if command -v readelf >/dev/null 2>&1; then
-        WX_TOKENS="$(readelf -d "$BINARY" 2>/dev/null \
-            | sed -n 's/.*(NEEDED).*Shared library: \[\(libwx_[^]]*\)\].*/\1/p' \
-            | sed 's/\.so.*//; s/-/_/g' \
+# (e.g., libwx_baseu-3.4.so.0 -> lib:libwx_baseu_3.4), plus wxqt_devel / wxgtk_devel.
+WX_TOKENS=""
+if command -v readelf >/dev/null 2>&1; then
+    WX_TOKENS="$(readelf -d "$BINARY" 2>/dev/null \
+        | sed -n 's/.*(NEEDED).*Shared library: \[\(libwx_[^]]*\)\].*/\1/p' \
+        | sed 's/\.so.*//; s/-/_/g' \
+        | sort -u || true)"
+fi
+if [[ -z "$WX_TOKENS" ]]; then
+    WX_CFG="${WX_CONFIG:-wx-config}"
+    if command -v "$WX_CFG" >/dev/null 2>&1; then
+        WX_TOKENS="$("$WX_CFG" --libs core,base 2>/dev/null \
+            | tr ' ' '\n' \
+            | sed -n 's/^-l\(wx_.*\)/lib\1/p' \
+            | sed 's/-/_/g' \
             | sort -u || true)"
     fi
-    if [[ -z "$WX_TOKENS" ]]; then
-        WX_CFG="${WX_CONFIG:-wx-config}"
-        if command -v "$WX_CFG" >/dev/null 2>&1; then
-            WX_TOKENS="$("$WX_CFG" --libs core,base 2>/dev/null \
-                | tr ' ' '\n' \
-                | sed -n 's/^-l\(wx_.*\)/lib\1/p' \
-                | sed 's/-/_/g' \
-                | sort -u || true)"
-        fi
+fi
+
+if [[ -z "${HPKG_WX_PKG:-}" ]]; then
+    if grep -q 'libwx_qtu_' <<< "$WX_TOKENS"; then
+        HPKG_WX_PKG="wxqt_devel"
+    elif grep -q 'libwx_gtk' <<< "$WX_TOKENS"; then
+        HPKG_WX_PKG="wxgtk_devel"
+    else
+        HPKG_WX_PKG="wxqt_devel"
     fi
+fi
+
+REQUIRES_LINES=$'\thaiku\n'
+if [[ -n "$HPKG_WX_PKG" ]]; then
+    REQUIRES_LINES+=$'\t'"${HPKG_WX_PKG}"$'\n'
+fi
+if [[ "${HPKG_SKIP_AUTO_WX_REQUIRES:-0}" != "1" ]]; then
     while IFS= read -r lib_token; do
         [[ -z "$lib_token" ]] && continue
         REQUIRES_LINES+=$'\t'"lib:${lib_token}"$'\n'
