@@ -155,6 +155,10 @@ fi
 REQUIRES_LINES=$'\thaiku\n'
 if [[ -n "$HPKG_WX_PKG" ]]; then
     REQUIRES_LINES+=$'\t'"${HPKG_WX_PKG}"$'\n'
+    # On Haiku R1/beta6, wxqt_devel also requires libsdl_devel.
+    if [[ "$HPKG_WX_PKG" == "wxqt_devel" ]]; then
+        REQUIRES_LINES+=$'\t'"libsdl_devel"$'\n'
+    fi
 fi
 if [[ "${HPKG_SKIP_AUTO_WX_REQUIRES:-0}" != "1" ]]; then
     while IFS= read -r lib_token; do

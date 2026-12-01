@@ -39,15 +39,17 @@ make clean
 
 ### Haiku OS Packaging (`.hpkg`)
 
-On Haiku OS (with GCC and wxWidgets installed via `pkgman` — `wxqt_devel` is recommended on Haiku, or `wxgtk_devel`):
+On Haiku OS R1/beta6 (with GCC and wxWidgets installed via `pkgman` — `wxqt_devel` + `libsdl_devel` is recommended on Haiku, or `wxgtk_devel`):
 
 ```bash
-pkgman install wxqt_devel
+pkgman install wxqt_devel libsdl_devel
 make hpkg
 # Install system-wide or for the current user:
 pkgman install build/wxfirstwork-2.0.0-1-x86_64.hpkg
 # Or drop the .hpkg directly into ~/config/packages/
 ```
+
+> **Note for QEMU/KVM testing:** Pass `-enable-kvm -cpu host` so the host CPU's `RDRAND` instruction is exposed to the Haiku guest.
 
 The package installs:
 - `apps/wxfirstwork` (with native Haiku app signature/version resources from `haiku/wxfirstwork.rdef`)
