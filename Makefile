@@ -87,10 +87,10 @@ test: $(TEST_TARGET)
 sanitize: $(SAN_TARGET)
 	./$(SAN_TARGET)
 
-hpkg: $(TARGET) wxfirstwork.1
+hpkg: $(TARGET) wxfirstwork.1 LICENSE
 	./scripts/make-hpkg.sh
 
-hpkg-stage: $(TARGET) wxfirstwork.1
+hpkg-stage: $(TARGET) wxfirstwork.1 LICENSE
 	./scripts/make-hpkg.sh --stage-only
 
 install: $(TARGET)

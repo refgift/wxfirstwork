@@ -20,7 +20,7 @@ Environment overrides:
   HPKG_ARCH                Target Haiku architecture (default: auto from uname -m)
   HPKG_PACKAGER            Packager "Name <email>" (default: git config or repo author)
   HPKG_VENDOR              Vendor string in .PackageInfo (default: "licensetest.ai")
-  HPKG_LICENSE             License string in .PackageInfo (default: "All Rights Reserved")
+  HPKG_LICENSE             License name in .PackageInfo & data/licenses/ (default: "wxfirstwork License")
   HPKG_OUT                 Output .hpkg path (default: build/wxfirstwork-<ver>-<rev>-<arch>.hpkg)
   HPKG_SKIP_AUTO_WX_REQUIRES=1  Omit auto-detected lib:libwx_* entries from requires
   HPKG_EXTRA_REQUIRES      Additional newline- or space-separated requires entries
@@ -40,10 +40,16 @@ cd "$ROOT_DIR"
 
 BINARY="${BINARY:-$ROOT_DIR/wxfirstwork}"
 MANPAGE="$ROOT_DIR/wxfirstwork.1"
+LICENSE_FILE="${LICENSE_FILE:-$ROOT_DIR/LICENSE}"
 RDEF_FILE="$ROOT_DIR/haiku/wxfirstwork.rdef"
 
 if [[ ! -x "$BINARY" ]]; then
     echo "error: binary not found at $BINARY (run 'make' first)" >&2
+    exit 1
+fi
+
+if [[ ! -f "$LICENSE_FILE" ]]; then
+    echo "error: license file not found at $LICENSE_FILE" >&2
     exit 1
 fi
 
@@ -75,7 +81,7 @@ if [[ -z "${HPKG_PACKAGER:-}" ]]; then
 fi
 
 HPKG_VENDOR="${HPKG_VENDOR:-licensetest.ai}"
-HPKG_LICENSE="${HPKG_LICENSE:-All Rights Reserved}"
+HPKG_LICENSE="${HPKG_LICENSE:-wxfirstwork License}"
 STAGE_DIR="$ROOT_DIR/build/hpkg"
 HPKG_OUT="${HPKG_OUT:-$ROOT_DIR/build/wxfirstwork-${VERSION}-${PKG_REV}-${HPKG_ARCH}.hpkg}"
 
@@ -84,6 +90,7 @@ mkdir -p \
     "$STAGE_DIR/apps" \
     "$STAGE_DIR/bin" \
     "$STAGE_DIR/data/deskbar/menu/Applications" \
+    "$STAGE_DIR/data/licenses" \
     "$STAGE_DIR/documentation/man/man1" \
     "$STAGE_DIR/documentation/packages/wxfirstwork"
 
@@ -102,6 +109,9 @@ fi
 # Relative symlinks work identically in /boot/system/packages and ~/config/packages.
 ln -s "../apps/wxfirstwork" "$STAGE_DIR/bin/wxfirstwork"
 ln -s "../../../../apps/wxfirstwork" "$STAGE_DIR/data/deskbar/menu/Applications/First Work"
+
+install -m 644 "$LICENSE_FILE" "$STAGE_DIR/data/licenses/${HPKG_LICENSE}"
+install -m 644 "$LICENSE_FILE" "$STAGE_DIR/documentation/packages/wxfirstwork/LICENSE"
 
 if [[ -f "$MANPAGE" ]]; then
     install -m 644 "$MANPAGE" "$STAGE_DIR/documentation/man/man1/wxfirstwork.1"

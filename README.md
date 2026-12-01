@@ -52,6 +52,7 @@ The package installs:
 - `apps/wxfirstwork` (with native Haiku app signature/version resources from `haiku/wxfirstwork.rdef`)
 - `bin/wxfirstwork` (symlink for Terminal / `--headless` use)
 - `data/deskbar/menu/Applications/First Work` (Deskbar Applications menu entry)
+- `data/licenses/wxfirstwork License` and `documentation/packages/wxfirstwork/LICENSE`
 - `documentation/man/man1/wxfirstwork.1` and `documentation/packages/wxfirstwork/README.md`
 
 You can override `PKG_REV`, `HPKG_ARCH`, `HPKG_PACKAGER`, `HPKG_VENDOR`, `HPKG_LICENSE`, `HPKG_OUT`, `HPKG_EXTRA_REQUIRES`, or `HPKG_SKIP_AUTO_WX_REQUIRES=1` when calling `make hpkg`.
