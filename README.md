@@ -30,10 +30,31 @@ Requires an x86/x86-64 CPU with `RDRAND`, a C++23 compiler (GCC 14+ or Clang 18+
 make            # build ./wxfirstwork (override WX_CONFIG=... if needed)
 make test       # build and run headless ./wxfirstwork_test
 make sanitize   # build and run tests with ASan + UBSan
+make hpkg       # build Haiku OS package build/wxfirstwork-<ver>-<rev>-<arch>.hpkg
+make hpkg-stage # stage Haiku package tree + .PackageInfo in build/hpkg (works on Linux too)
 make install    # install wxfirstwork to $(PREFIX)/bin (default /usr/local/bin)
 make doc        # install man page wxfirstwork.1 to $(PREFIX)/share/man/man1
 make clean
 ```
+
+### Haiku OS Packaging (`.hpkg`)
+
+On Haiku OS (with GCC and wxWidgets installed, e.g. `wxgtk` or `wxqt` via `pkgman`):
+
+```bash
+make hpkg
+# Install system-wide or for the current user:
+pkgman install build/wxfirstwork-2.0.0-1-x86_64.hpkg
+# Or drop the .hpkg directly into ~/config/packages/
+```
+
+The package installs:
+- `apps/wxfirstwork` (with native Haiku app signature/version resources from `haiku/wxfirstwork.rdef`)
+- `bin/wxfirstwork` (symlink for Terminal / `--headless` use)
+- `data/deskbar/menu/Applications/First Work` (Deskbar Applications menu entry)
+- `documentation/man/man1/wxfirstwork.1` and `documentation/packages/wxfirstwork/README.md`
+
+You can override `PKG_REV`, `HPKG_ARCH`, `HPKG_PACKAGER`, `HPKG_VENDOR`, `HPKG_LICENSE`, `HPKG_OUT`, `HPKG_EXTRA_REQUIRES`, or `HPKG_SKIP_AUTO_WX_REQUIRES=1` when calling `make hpkg`.
 
 Read the manual page directly with `man -l wxfirstwork.1`.
 

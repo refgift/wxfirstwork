@@ -52,7 +52,7 @@ SAN_TARGET := $(BUILD_DIR)/wxfirstwork_test_san
 PREFIX ?= /usr/local
 MANDIR ?= $(PREFIX)/share/man/man1
 
-.PHONY: all test sanitize clean install doc
+.PHONY: all test sanitize hpkg hpkg-stage clean install doc
 
 all: $(TARGET)
 
@@ -86,6 +86,12 @@ test: $(TEST_TARGET)
 
 sanitize: $(SAN_TARGET)
 	./$(SAN_TARGET)
+
+hpkg: $(TARGET) wxfirstwork.1
+	./scripts/make-hpkg.sh
+
+hpkg-stage: $(TARGET) wxfirstwork.1
+	./scripts/make-hpkg.sh --stage-only
 
 install: $(TARGET)
 	install -d $(PREFIX)/bin
