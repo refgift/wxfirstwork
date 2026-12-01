@@ -68,15 +68,12 @@ void FirstWorkDialog::build_layout() {
     auto* root = new wxBoxSizer(wxVERTICAL);
 
     // --- Header subtitle ---
-    auto* subtitle = new wxStaticText(
-        this,
-        wxID_ANY,
-        wxString::Format(
-            "%s v%s  —  Golden Candlestick Protector (C++23 / x86 RDRAND)",
-            to_wx(kAppName),
-            to_wx(kVersion)
-        )
-    );
+    std::string subtitle_utf8;
+    subtitle_utf8.append(kAppName);
+    subtitle_utf8.append(" v");
+    subtitle_utf8.append(kVersion);
+    subtitle_utf8.append("  \xe2\x80\x94  Golden Candlestick Protector (C++23 / x86 RDRAND)");
+    auto* subtitle = new wxStaticText(this, wxID_ANY, to_wx(subtitle_utf8));
     subtitle->SetFont(wxFont(wxFontInfo(9).Italic()));
     subtitle->SetForegroundColour(wxColour(100, 105, 115));
     root->Add(subtitle, 0, wxLEFT | wxRIGHT | wxTOP | wxALIGN_CENTER_HORIZONTAL, 10);
@@ -117,19 +114,20 @@ void FirstWorkDialog::build_layout() {
 
     // --- State Machine Sequence Panel ---
     auto* seq_box = new wxStaticBoxSizer(wxVERTICAL, this, "Detector State Machine (RDRAND -> mod-9)");
+    wxWindow* const seq_parent = seq_box->GetStaticBox();
     auto* seq_grid = new wxFlexGridSizer(2, 3, 8, 10);
     seq_grid->AddGrowableCol(2, 1);
 
-    const auto make_pill_row = [this](const std::array<const char*, 3>& digits,
-                                      std::array<DigitPill, 3>& out_pills) {
+    const auto make_pill_row = [seq_parent](const std::array<const char*, 3>& digits,
+                                            std::array<DigitPill, 3>& out_pills) {
         auto* row = new wxBoxSizer(wxHORIZONTAL);
         for (std::size_t i = 0; i < 3; ++i) {
             if (i > 0) {
-                auto* arrow = new wxStaticText(this, wxID_ANY, "->");
+                auto* arrow = new wxStaticText(seq_parent, wxID_ANY, "->");
                 arrow->SetForegroundColour(wxColour(120, 125, 135));
                 row->Add(arrow, 0, wxALIGN_CENTER_VERTICAL | wxLEFT | wxRIGHT, 4);
             }
-            auto* box = new wxPanel(this, wxID_ANY, wxDefaultPosition, wxSize(34, 28), wxBORDER_SIMPLE);
+            auto* box = new wxPanel(seq_parent, wxID_ANY, wxDefaultPosition, wxSize(34, 28), wxBORDER_SIMPLE);
             auto* sizer = new wxBoxSizer(wxHORIZONTAL);
             auto* lbl = new wxStaticText(
                 box,
@@ -148,17 +146,17 @@ void FirstWorkDialog::build_layout() {
         return row;
     };
 
-    auto* cs_title = new wxStaticText(this, wxID_ANY, "Candlestick (2-6-8):");
+    auto* cs_title = new wxStaticText(seq_parent, wxID_ANY, "Candlestick (2-6-8):");
     cs_title->SetFont(wxFont(wxFontInfo(10).Bold()));
-    candlestick_phase_label_ = new wxStaticText(this, wxID_ANY, "WatchC1 (need 2)");
+    candlestick_phase_label_ = new wxStaticText(seq_parent, wxID_ANY, "WatchC1 (need 2)");
     candlestick_phase_label_->SetFont(wxFont(wxFontInfo(10).Bold()));
     seq_grid->Add(cs_title, 0, wxALIGN_CENTER_VERTICAL);
     seq_grid->Add(make_pill_row({"2", "6", "8"}, candlestick_pills_), 0, wxALIGN_CENTER_VERTICAL);
     seq_grid->Add(candlestick_phase_label_, 1, wxALIGN_CENTER_VERTICAL | wxEXPAND);
 
-    auto* en_title = new wxStaticText(this, wxID_ANY, "Endangerment (1-8-6):");
+    auto* en_title = new wxStaticText(seq_parent, wxID_ANY, "Endangerment (1-8-6):");
     en_title->SetFont(wxFont(wxFontInfo(10).Bold()));
-    endangerment_phase_label_ = new wxStaticText(this, wxID_ANY, "WAITING FOR CANDLESTICK");
+    endangerment_phase_label_ = new wxStaticText(seq_parent, wxID_ANY, "WAITING FOR CANDLESTICK");
     endangerment_phase_label_->SetFont(wxFont(wxFontInfo(10).Bold()));
     seq_grid->Add(en_title, 0, wxALIGN_CENTER_VERTICAL);
     seq_grid->Add(make_pill_row({"1", "8", "6"}, endangerment_pills_), 0, wxALIGN_CENTER_VERTICAL);
@@ -169,19 +167,20 @@ void FirstWorkDialog::build_layout() {
 
     // --- Live Telemetry Metrics ---
     auto* metrics_box = new wxStaticBoxSizer(wxVERTICAL, this, "Live Telemetry");
+    wxWindow* const metrics_parent = metrics_box->GetStaticBox();
     auto* metrics_grid = new wxFlexGridSizer(2, 6, 4, 16);
     for (int c = 0; c < 6; ++c) {
         metrics_grid->AddGrowableCol(c, 1);
     }
 
-    const auto add_metric_header = [this, metrics_grid](const char* title) {
-        auto* lbl = new wxStaticText(this, wxID_ANY, title);
+    const auto add_metric_header = [metrics_parent, metrics_grid](const char* title) {
+        auto* lbl = new wxStaticText(metrics_parent, wxID_ANY, title);
         lbl->SetFont(wxFont(wxFontInfo(8).Bold()));
         lbl->SetForegroundColour(wxColour(105, 110, 120));
         metrics_grid->Add(lbl, 0, wxALIGN_CENTER_HORIZONTAL);
     };
-    const auto add_metric_value = [this, metrics_grid](const char* init) -> wxStaticText* {
-        auto* lbl = new wxStaticText(this, wxID_ANY, init);
+    const auto add_metric_value = [metrics_parent, metrics_grid](const char* init) -> wxStaticText* {
+        auto* lbl = new wxStaticText(metrics_parent, wxID_ANY, init);
         lbl->SetFont(wxFont(wxFontInfo(11).Bold().Family(wxFONTFAMILY_TELETYPE)));
         metrics_grid->Add(lbl, 0, wxALIGN_CENTER_HORIZONTAL);
         return lbl;
@@ -207,7 +206,7 @@ void FirstWorkDialog::build_layout() {
     // --- Timestamped Event Log ---
     auto* log_box = new wxStaticBoxSizer(wxVERTICAL, this, "Event Log (max 500 entries)");
     log_list_ = new wxListCtrl(
-        this,
+        log_box->GetStaticBox(),
         wxID_ANY,
         wxDefaultPosition,
         wxSize(760, 240),
@@ -391,7 +390,7 @@ void FirstWorkDialog::sync_log_list(const std::vector<LogEntry>& logs) {
         log_list_->DeleteAllItems();
         for (const auto& entry : logs) {
             const long idx = log_list_->InsertItem(log_list_->GetItemCount(), to_wx(entry.timestamp));
-            log_list_->SetItem(idx, 1, wxString::Format("%llu", static_cast<unsigned long long>(entry.seq)));
+            log_list_->SetItem(idx, 1, to_wx(std::to_string(entry.seq)));
             log_list_->SetItem(idx, 2, to_wx(log_kind_label(entry.kind)));
             log_list_->SetItem(idx, 3, to_wx(format_u64_commas(entry.sample_index)));
             log_list_->SetItem(idx, 4, to_wx(entry.message));
@@ -420,7 +419,7 @@ void FirstWorkDialog::sync_log_list(const std::vector<LogEntry>& logs) {
             continue;
         }
         const long idx = log_list_->InsertItem(log_list_->GetItemCount(), to_wx(entry.timestamp));
-        log_list_->SetItem(idx, 1, wxString::Format("%llu", static_cast<unsigned long long>(entry.seq)));
+        log_list_->SetItem(idx, 1, to_wx(std::to_string(entry.seq)));
         log_list_->SetItem(idx, 2, to_wx(log_kind_label(entry.kind)));
         log_list_->SetItem(idx, 3, to_wx(format_u64_commas(entry.sample_index)));
         log_list_->SetItem(idx, 4, to_wx(entry.message));
