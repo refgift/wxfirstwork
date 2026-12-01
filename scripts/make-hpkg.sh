@@ -120,18 +120,32 @@ if [[ -f "$ROOT_DIR/README.md" ]]; then
     install -m 644 "$ROOT_DIR/README.md" "$STAGE_DIR/documentation/packages/wxfirstwork/README.md"
 fi
 
-# Auto-detect linked wxWidgets libraries from ELF DT_NEEDED entries and translate to
-# Haiku package `lib:` tokens (e.g., libwx_gtk3u_core-3.4.so.0 -> lib:libwx_gtk3u_core_3.4).
+# Auto-detect linked wxWidgets libraries from ELF DT_NEEDED entries (falling back to
+# wx-config --libs if readelf is unavailable) and translate to Haiku `lib:` tokens
+# (e.g., libwx_baseu-3.4.so.0 -> lib:libwx_baseu_3.4).
 REQUIRES_LINES=$'\thaiku\n'
-if [[ "${HPKG_SKIP_AUTO_WX_REQUIRES:-0}" != "1" ]] && command -v readelf >/dev/null 2>&1; then
-    while IFS= read -r soname; do
-        [[ -z "$soname" ]] && continue
-        lib_base="${soname%%.so*}"
-        lib_token="${lib_base//-/_}"
+if [[ "${HPKG_SKIP_AUTO_WX_REQUIRES:-0}" != "1" ]]; then
+    WX_TOKENS=""
+    if command -v readelf >/dev/null 2>&1; then
+        WX_TOKENS="$(readelf -d "$BINARY" 2>/dev/null \
+            | sed -n 's/.*(NEEDED).*Shared library: \[\(libwx_[^]]*\)\].*/\1/p' \
+            | sed 's/\.so.*//; s/-/_/g' \
+            | sort -u || true)"
+    fi
+    if [[ -z "$WX_TOKENS" ]]; then
+        WX_CFG="${WX_CONFIG:-wx-config}"
+        if command -v "$WX_CFG" >/dev/null 2>&1; then
+            WX_TOKENS="$("$WX_CFG" --libs core,base 2>/dev/null \
+                | tr ' ' '\n' \
+                | sed -n 's/^-l\(wx_.*\)/lib\1/p' \
+                | sed 's/-/_/g' \
+                | sort -u || true)"
+        fi
+    fi
+    while IFS= read -r lib_token; do
+        [[ -z "$lib_token" ]] && continue
         REQUIRES_LINES+=$'\t'"lib:${lib_token}"$'\n'
-    done < <(readelf -d "$BINARY" 2>/dev/null \
-        | sed -n 's/.*(NEEDED).*Shared library: \[\(libwx_[^]]*\)\].*/\1/p' \
-        | sort -u)
+    done <<< "$WX_TOKENS"
 fi
 
 if [[ -n "${HPKG_EXTRA_REQUIRES:-}" ]]; then
