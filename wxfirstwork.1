@@ -1,0 +1,85 @@
+.TH WXFIRSTWORK 1 "2026-12-01" "wxfirstwork 2.0.0" "User Commands"
+.SH NAME
+wxfirstwork \- Golden Candlestick detector and IRON (71) endangerment mitigator
+.SH SYNOPSIS
+.B wxfirstwork
+[\fB\-s\fR|\fB\-\-start\fR]
+[\fB\-H\fR|\fB\-\-headless\fR]
+[\fB\-n\fR|\fB\-\-count\fR \fIN\fR]
+[\fB\-v\fR|\fB\-\-version\fR]
+[\fB\-h\fR|\fB\-\-help\fR]
+.SH DESCRIPTION
+.B wxfirstwork
+is a modern C++23 + wxWidgets 3.4 rewrite of the original
+.I wxfirstwork
+application (Copyright 2013 Larry Bruce Daniel, Atlanta, Georgia), preserving
+the \fB"First Work"\fR GUI, Linux and Haiku OS portability, and the verified
+hardware detector and transmit timing.
+.PP
+It continuously samples 64-bit hardware entropy via the x86
+.B rdrand
+instruction, applies mod-9 digital root reduction
+(\fI0 \-> 0\fR; otherwise \fI1..9\fR), and drives a two-stage state machine:
+.TP
+.B Stage 1 \(em Candlestick (2 \(-> 6 \(-> 8)
+Watches the reduced digit stream for the subsequence \fB2\fR, \fB6\fR, \fB8\fR.
+Upon matching \fB8\fR, announces \fBCANDLESTICK\fR, executes a CPU \fBPAUSE\fR,
+and locks into Stage 2.
+.TP
+.B Stage 2 \(em Endangerment (1 \(-> 8 \(-> 6)
+Watches the reduced digit stream for the subsequence \fB1\fR, \fB8\fR, \fB6\fR.
+Upon matching \fB6\fR, announces \fBENDANGERMENT\fR, executes a CPU \fBPAUSE\fR,
+and transmits \fBIRON (71)\fR via volatile stores with compiler barriers:
+\fIA = 0\fR (110 \(mus) \(-> \fIA = 71\fR (110 \(mus) \(-> \fIA = 0\fR (1 s),
+followed by a 1 s post-transmit pause before clearing the status banner and
+continuing Stage 2.
+.SH OPTIONS
+.TP
+.BR \-s ", " \-\-start
+Start the RDRAND detector immediately when the wxWidgets GUI opens.
+.TP
+.BR \-H ", " \-\-headless
+Run without initializing wxWidgets/GUI, printing timestamped detection and
+transmit events directly to standard output until interrupted by
+.BR SIGINT ,
+.BR SIGTERM ,
+or
+.BR SIGHUP .
+.TP
+.BR \-n ", " \-\-count " " \fIN\fR
+Requires \fB\-\-headless\fR. Stop cleanly and print a summary after \fIN\fR
+completed \fBIRON (71)\fR transmit cycles.
+.TP
+.BR \-v ", " \-\-version
+Print version information and exit.
+.TP
+.BR \-h ", " \-\-help
+Print usage summary and exit.
+.SH GUI SHORTCUTS
+.TP
+.B Space / S
+Start or stop the detector worker thread.
+.TP
+.B R
+Reset the detector state back to Stage 1 (searching for Candlestick 2-6-8),
+zero counters, and clear the event log.
+.TP
+.B C
+Clear the event log without resetting the detector state or counters.
+.TP
+.B Esc / Q
+Stop the detector cleanly and close the window.
+.SH EXIT STATUS
+.TP
+.B 0
+Clean exit.
+.TP
+.B 1
+Runtime error (for example, CPU lacks \fBRDRAND\fR).
+.TP
+.B 2
+Invalid command-line usage.
+.SH AUTHOR
+Original wxfirstwork (2013): Larry Bruce Daniel, Atlanta, Georgia.
+C++23 + wxWidgets rewrite: preserves exact detector, transmit timing, and
+"First Work" GUI heritage.

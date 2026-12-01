@@ -1,6 +1,54 @@
-# wxfirstwork - Helps Golden Candlestick remove Endangerment
-- Eliminates Foes
-- Uses wxwidgets.org development kit to build the UI
-- Uses C++ language which is faily portable and mature.
-- Includes a Makefile
-- Tested on Linux but run it on Haiku OS, it is better,
+# `wxfirstwork` — Golden Candlestick Protector
+
+A modern **C++23 + wxWidgets 3.4** rewrite of `wxfirstwork` (Copyright 2013 Larry Bruce Daniel, Atlanta, Georgia), preserving the **"First Work"** desktop GUI, Linux & Haiku OS portability, and the **"Show Off C++"** craftsmanship under the **Principle of Local Certainty**.
+
+## Preserved Detector & Transmit Semantics
+
+The verified core detector and transmit timing are preserved verbatim from the original `wxfirstwork.cpp`:
+
+- **Hardware RNG (`rdrand`)**: Executes `1: pause; rdrand %0; jae 1b` directly on x86/x86-64 CPUs (checked via `CPUID` at startup).
+- **Mod-9 reduction (`reduce`)**: Maps `0 -> 0` and any `n > 0` to `(n % 9 == 0) ? 9 : (n % 9)`.
+- **Two-stage state machine (`Detector`)**:
+  1. **Candlestick (`2 -> 6 -> 8`)**: Watches for non-contiguous `2`, then `6`, then `8`; announces `CANDLESTICK`, executes `PAUSE`, and locks into Stage 2.
+  2. **Endangerment (`1 -> 8 -> 6`)**: Watches for non-contiguous `1`, then `8`, then `6`; announces `ENDANGERMENT`, executes `PAUSE`, calls `transmit(IRON)` (`IRON = 71`), waits `1 s`, clears the status banner, and resumes Stage 2.
+- **Exact transmit timing (`transmit_pulse`)**:
+  - Uses `[[maybe_unused]] static volatile int A` with `std::atomic_signal_fence(std::memory_order_seq_cst)` so `-O2`/`-O3` cannot eliminate or reorder any store:
+  - `A = 0` → `110 µs` (`nanosleep`) → `A = 71` → `110 µs` (`nanosleep`) → `A = 0` → `1 s` (interruptible via `std::stop_token` on Stop/Close).
+
+## Modern C++23 & wxWidgets Architecture
+
+- **Strict Core / UI separation**: `src/core/` (`detector`, `hardware`, `engine`) and `src/gui/view_model.*` have **zero wxWidgets dependencies**, keeping headless unit tests and ASan/UBSan runs fast and clean.
+- **Thread-safe GUI marshaling**: Eliminates the original cross-thread `SetValue()`/`Refresh()` UB, non-atomic `finished` race, and detached `new std::thread` leak using `std::jthread`, `std::stop_token`, immutable `EngineSnapshot` value transfers, and coalesced `wxQueueEvent` (`wxThreadEvent`) notifications.
+- **Modernized "First Work" GUI**: Preserves the `"First Work"` window title, `START`/`stop` default-button toggling, and original status strings while adding live `2-6-8` / `1-8-6` sequence pill indicators, live telemetry counters, Reset & Clear Log controls, and a color-coded scrollable timestamped event log.
+- **Headless CLI mode**: Pass `--headless` (with optional `--count N`) to run without initializing wxWidgets/GTK—ideal for SSH sessions, logging, or scripted verification.
+
+## Build & Test
+
+Requires an x86/x86-64 CPU with `RDRAND`, a C++23 compiler (GCC 14+ or Clang 18+), GNU Make, and wxWidgets (`wx-config`; tested with wxWidgets 3.4 on Linux/GTK3 and portable to Haiku OS).
+
+```bash
+make            # build ./wxfirstwork (override WX_CONFIG=... if needed)
+make test       # build and run headless ./wxfirstwork_test
+make sanitize   # build and run tests with ASan + UBSan
+make install    # install wxfirstwork to $(PREFIX)/bin (default /usr/local/bin)
+make doc        # install man page wxfirstwork.1 to $(PREFIX)/share/man/man1
+make clean
+```
+
+Read the manual page directly with `man -l wxfirstwork.1`.
+
+## Usage
+
+```bash
+./wxfirstwork [--start]
+./wxfirstwork --headless [--count N]
+```
+
+### GUI Shortcuts
+
+| Key | Action |
+|---|---|
+| `Space` / `S` | Start or stop the detector |
+| `R` | Reset detector back to Candlestick search (`2-6-8`) and clear counters/log |
+| `C` | Clear event log only |
+| `Esc` / `Q` | Stop cleanly and close |
