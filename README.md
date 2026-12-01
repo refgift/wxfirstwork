@@ -26,8 +26,8 @@ The verified core detector and transmit timing are preserved verbatim from the o
 
 Requires an x86/x86-64 CPU with `RDRAND`, a C++23 compiler (GCC 14+ or Clang 18+), GNU Make, and wxWidgets (`wx-config`; tested with wxWidgets 3.4 on Linux/GTK3 and portable to Haiku OS).
 - On Haiku beta 6, to make the program you need 2 development installs: pkgman install wxqt_devel and pkgman install libsdl_devel 
--- The make will succeed with these preconditions met.
--- Haiku boot has 2 options the /boot/home/config/settings/boot/UserBootScript let's you add a line like wxfirstwork --start & which runs it at reboot started.
+  The make will succeed with these preconditions met.
+- Haiku boot has 2 options the /boot/home/config/settings/boot/UserBootScript let's you add a line like wxfirstwork --start & which runs it at reboot started.
    The other option is the /boot/home/config/settings/boot/launch will start it but you have to select the start for it
 
 ```bash
