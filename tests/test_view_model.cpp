@@ -102,4 +102,30 @@ FW_TEST(view_model, endangerment_transmitting_and_post_pause_states) {
     EXPECT_EQ(watch_ui.status_text, std::string(""));
 }
 
+FW_TEST(view_model, log_column_widths_expand_and_shrink_without_losing_details) {
+    const std::array<int, 4> leading{105, 50, 120, 95}; // sum = 370
+
+    // Wide window: leading columns keep preferred widths and Details fills remaining space.
+    const auto wide = compute_log_column_widths(leading, 1000);
+    EXPECT_EQ(wide[0], 105);
+    EXPECT_EQ(wide[1], 50);
+    EXPECT_EQ(wide[2], 120);
+    EXPECT_EQ(wide[3], 95);
+    EXPECT_EQ(wide[4], 1000 - 4 - 370);
+
+    // Narrow window: leading columns compress smoothly so Details stays >= 140px and fits.
+    const auto narrow = compute_log_column_widths(leading, 460);
+    const int narrow_sum = narrow[0] + narrow[1] + narrow[2] + narrow[3] + narrow[4];
+    EXPECT_TRUE(narrow[4] >= 140);
+    EXPECT_TRUE(narrow_sum <= 460 - 4);
+    EXPECT_TRUE(narrow[0] >= 70 && narrow[1] >= 36 && narrow[2] >= 80 && narrow[3] >= 60);
+
+    // User dragged leading columns huge then shrunk window: Details still stays reachable.
+    const std::array<int, 4> huge_leading{300, 150, 300, 200};
+    const auto shrunk = compute_log_column_widths(huge_leading, 500);
+    const int shrunk_sum = shrunk[0] + shrunk[1] + shrunk[2] + shrunk[3] + shrunk[4];
+    EXPECT_TRUE(shrunk[4] >= 140);
+    EXPECT_TRUE(shrunk_sum <= 500 - 4);
+}
+
 } // namespace

@@ -53,4 +53,13 @@ struct UiPresentation {
 // Zero wxWidgets dependencies so every state transition can be unit-tested headlessly.
 [[nodiscard]] UiPresentation build_presentation(const EngineSnapshot& snap);
 
+// Computes Event Log column widths (Time, #, Event, Sample, Details) so the Details
+// column dynamically fills available space on window grow/shrink and leading columns
+// never push Details or its resize handle off-screen when shrinking.
+[[nodiscard]] std::array<int, 5> compute_log_column_widths(
+    const std::array<int, 4>& preferred_leading,
+    int client_width,
+    int min_details_width = 140
+) noexcept;
+
 } // namespace firstwork::gui

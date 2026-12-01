@@ -47,6 +47,7 @@ private:
     void apply_banner(BannerTone tone, const std::string& status_text);
     void apply_pill(const DigitPill& pill, BadgeState state, bool danger_palette);
     void sync_log_list(const std::vector<LogEntry>& logs);
+    void resize_log_columns();
     void shutdown_engine() noexcept;
 
     void on_start(wxCommandEvent& event);
@@ -57,6 +58,8 @@ private:
     void on_timer(wxTimerEvent& event);
     void on_char_hook(wxKeyEvent& event);
     void on_close(wxCloseEvent& event);
+    void on_log_size(wxSizeEvent& event);
+    void on_log_col_end_drag(wxListEvent& event);
 
     // Worker notification guards (checked lock-free before posting wxThreadEvent).
     std::atomic<bool> closing_{false};
@@ -89,6 +92,8 @@ private:
     wxStaticText* uptime_value_ = nullptr;
 
     wxListCtrl* log_list_ = nullptr;
+    std::array<int, 4> preferred_log_cols_{105, 50, 120, 95};
+    bool resizing_columns_ = false;
     std::uint64_t last_rendered_seq_ = 0;
     std::uint64_t first_rendered_seq_ = 0;
 };

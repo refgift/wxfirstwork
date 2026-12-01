@@ -148,7 +148,14 @@ void FirstWorkDialog::build_layout() {
 
     auto* cs_title = new wxStaticText(seq_parent, wxID_ANY, "Candlestick (2-6-8):");
     cs_title->SetFont(wxFont(wxFontInfo(10).Bold()));
-    candlestick_phase_label_ = new wxStaticText(seq_parent, wxID_ANY, "WatchC1 (need 2)");
+    candlestick_phase_label_ = new wxStaticText(
+        seq_parent,
+        wxID_ANY,
+        "WatchC1 (need 2)",
+        wxDefaultPosition,
+        wxDefaultSize,
+        wxST_ELLIPSIZE_END
+    );
     candlestick_phase_label_->SetFont(wxFont(wxFontInfo(10).Bold()));
     seq_grid->Add(cs_title, 0, wxALIGN_CENTER_VERTICAL);
     seq_grid->Add(make_pill_row({"2", "6", "8"}, candlestick_pills_), 0, wxALIGN_CENTER_VERTICAL);
@@ -156,7 +163,14 @@ void FirstWorkDialog::build_layout() {
 
     auto* en_title = new wxStaticText(seq_parent, wxID_ANY, "Endangerment (1-8-6):");
     en_title->SetFont(wxFont(wxFontInfo(10).Bold()));
-    endangerment_phase_label_ = new wxStaticText(seq_parent, wxID_ANY, "WAITING FOR CANDLESTICK");
+    endangerment_phase_label_ = new wxStaticText(
+        seq_parent,
+        wxID_ANY,
+        "WAITING FOR CANDLESTICK",
+        wxDefaultPosition,
+        wxDefaultSize,
+        wxST_ELLIPSIZE_END
+    );
     endangerment_phase_label_->SetFont(wxFont(wxFontInfo(10).Bold()));
     seq_grid->Add(en_title, 0, wxALIGN_CENTER_VERTICAL);
     seq_grid->Add(make_pill_row({"1", "8", "6"}, endangerment_pills_), 0, wxALIGN_CENTER_VERTICAL);
@@ -209,14 +223,15 @@ void FirstWorkDialog::build_layout() {
         log_box->GetStaticBox(),
         wxID_ANY,
         wxDefaultPosition,
-        wxSize(760, 240),
+        wxDefaultSize,
         wxLC_REPORT | wxLC_SINGLE_SEL | wxLC_HRULES
     );
+    log_list_->SetMinSize(wxSize(420, 140));
     log_list_->SetFont(wxFont(wxFontInfo(9).Family(wxFONTFAMILY_TELETYPE)));
-    log_list_->InsertColumn(0, "Time", wxLIST_FORMAT_LEFT, 105);
-    log_list_->InsertColumn(1, "#", wxLIST_FORMAT_RIGHT, 50);
-    log_list_->InsertColumn(2, "Event", wxLIST_FORMAT_LEFT, 120);
-    log_list_->InsertColumn(3, "Sample", wxLIST_FORMAT_RIGHT, 95);
+    log_list_->InsertColumn(0, "Time", wxLIST_FORMAT_LEFT, preferred_log_cols_[0]);
+    log_list_->InsertColumn(1, "#", wxLIST_FORMAT_RIGHT, preferred_log_cols_[1]);
+    log_list_->InsertColumn(2, "Event", wxLIST_FORMAT_LEFT, preferred_log_cols_[2]);
+    log_list_->InsertColumn(3, "Sample", wxLIST_FORMAT_RIGHT, preferred_log_cols_[3]);
     log_list_->InsertColumn(4, "Details", wxLIST_FORMAT_LEFT, 370);
 
     log_box->Add(log_list_, 1, wxEXPAND | wxALL, 6);
@@ -232,8 +247,10 @@ void FirstWorkDialog::build_layout() {
     footer->SetForegroundColour(wxColour(110, 115, 125));
     root->Add(footer, 0, wxLEFT | wxRIGHT | wxBOTTOM | wxALIGN_CENTER_HORIZONTAL, 8);
 
-    SetSizerAndFit(root);
-    SetMinSize(wxSize(680, 520));
+    SetSizer(root);
+    SetMinSize(wxSize(560, 440));
+    SetClientSize(wxSize(820, 560));
+    Layout();
     CentreOnScreen();
 }
 
@@ -243,10 +260,15 @@ void FirstWorkDialog::bind_events() {
     reset_button_->Bind(wxEVT_BUTTON, &FirstWorkDialog::on_reset, this);
     clear_log_button_->Bind(wxEVT_BUTTON, &FirstWorkDialog::on_clear_log, this);
 
+    log_list_->Bind(wxEVT_SIZE, &FirstWorkDialog::on_log_size, this);
+    log_list_->Bind(wxEVT_LIST_COL_END_DRAG, &FirstWorkDialog::on_log_col_end_drag, this);
+
     Bind(EVT_ENGINE_UPDATE, &FirstWorkDialog::on_engine_update, this);
     Bind(wxEVT_TIMER, &FirstWorkDialog::on_timer, this, refresh_timer_.GetId());
     Bind(wxEVT_CHAR_HOOK, &FirstWorkDialog::on_char_hook, this);
     Bind(wxEVT_CLOSE_WINDOW, &FirstWorkDialog::on_close, this);
+
+    CallAfter([this]() { resize_log_columns(); });
 }
 
 void FirstWorkDialog::enqueue_update_from_worker() noexcept {
@@ -432,7 +454,28 @@ void FirstWorkDialog::sync_log_list(const std::vector<LogEntry>& logs) {
 
     if (appended && log_list_->GetItemCount() > 0) {
         log_list_->EnsureVisible(log_list_->GetItemCount() - 1);
+        resize_log_columns();
     }
+}
+
+void FirstWorkDialog::resize_log_columns() {
+    if (closing_.load(std::memory_order_acquire) || resizing_columns_ || !log_list_) {
+        return;
+    }
+    const int client_w = log_list_->GetClientSize().GetWidth();
+    if (client_w <= 0) {
+        return;
+    }
+
+    resizing_columns_ = true;
+    const std::array<int, 5> widths = compute_log_column_widths(preferred_log_cols_, client_w);
+    for (int col = 0; col < 5; ++col) {
+        const int target = widths[static_cast<std::size_t>(col)];
+        if (log_list_->GetColumnWidth(col) != target) {
+            log_list_->SetColumnWidth(col, target);
+        }
+    }
+    resizing_columns_ = false;
 }
 
 void FirstWorkDialog::shutdown_engine() noexcept {
@@ -519,6 +562,20 @@ void FirstWorkDialog::on_char_hook(wxKeyEvent& event) {
 void FirstWorkDialog::on_close(wxCloseEvent& /*event*/) {
     shutdown_engine();
     Destroy();
+}
+
+void FirstWorkDialog::on_log_size(wxSizeEvent& event) {
+    event.Skip();
+    CallAfter([this]() { resize_log_columns(); });
+}
+
+void FirstWorkDialog::on_log_col_end_drag(wxListEvent& event) {
+    event.Skip();
+    const int col = event.GetColumn();
+    if (col >= 0 && col < 4 && log_list_) {
+        preferred_log_cols_[static_cast<std::size_t>(col)] = log_list_->GetColumnWidth(col);
+        CallAfter([this]() { resize_log_columns(); });
+    }
 }
 
 } // namespace firstwork::gui

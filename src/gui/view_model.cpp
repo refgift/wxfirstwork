@@ -121,4 +121,64 @@ UiPresentation build_presentation(const EngineSnapshot& snap) {
     return ui;
 }
 
+std::array<int, 5> compute_log_column_widths(
+    const std::array<int, 4>& preferred_leading,
+    int client_width,
+    int min_details_width
+) noexcept {
+    constexpr std::array<int, 4> kMinLeading{70, 36, 80, 60};
+    constexpr int kRightMargin = 4;
+
+    std::array<int, 5> out{};
+    int leading_sum = 0;
+    for (std::size_t i = 0; i < 4; ++i) {
+        out[i] = preferred_leading[i] < kMinLeading[i] ? kMinLeading[i] : preferred_leading[i];
+        leading_sum += out[i];
+    }
+
+    const int usable = client_width > kRightMargin ? client_width - kRightMargin : 0;
+    const int min_details = min_details_width < 60 ? 60 : min_details_width;
+
+    if (usable <= 0) {
+        out[4] = min_details;
+        return out;
+    }
+
+    if (leading_sum + min_details <= usable) {
+        out[4] = usable - leading_sum;
+        return out;
+    }
+
+    // Window shrunk tighter than leading + min_details: proportionally compress leading
+    // columns down toward kMinLeading so Details and its resize handle stay visible.
+    const int target_leading = usable > min_details ? usable - min_details : 0;
+    int min_leading_sum = 0;
+    for (int w : kMinLeading) {
+        min_leading_sum += w;
+    }
+
+    if (target_leading <= min_leading_sum) {
+        for (std::size_t i = 0; i < 4; ++i) {
+            out[i] = kMinLeading[i];
+        }
+        const int rem = usable - min_leading_sum;
+        out[4] = rem > 60 ? rem : 60;
+        return out;
+    }
+
+    const int excess = leading_sum - min_leading_sum;
+    const int allowed_excess = target_leading - min_leading_sum;
+    int adjusted_sum = 0;
+    for (std::size_t i = 0; i < 4; ++i) {
+        const int col_excess = out[i] - kMinLeading[i];
+        const int scaled = excess > 0 ? (col_excess * allowed_excess) / excess : 0;
+        out[i] = kMinLeading[i] + scaled;
+        adjusted_sum += out[i];
+    }
+
+    const int rem = usable - adjusted_sum;
+    out[4] = rem > min_details ? rem : min_details;
+    return out;
+}
+
 } // namespace firstwork::gui
