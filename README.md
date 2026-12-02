@@ -1,4 +1,5 @@
 # `wxfirstwork` — Golden Candlestick Protector
+- An open system controls reality
 
 A modern **C++23 + wxWidgets 3.4** rewrite of `wxfirstwork` (Copyright 2013 Larry Bruce Daniel, Atlanta, Georgia), preserving the **"First Work"** desktop GUI, Linux & Haiku OS portability, and the **"Show Off C++"** craftsmanship under the **Principle of Local Certainty**.
 
