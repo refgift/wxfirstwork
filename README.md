@@ -59,7 +59,9 @@ pkgman install build/wxfirstwork-2.0.0-1-x86_64.hpkg
 # Or drop the .hpkg directly into ~/config/packages/
 ```
 
-> **Note for QEMU/KVM testing:** Pass `-enable-kvm -cpu host` so the host CPU's `RDRAND` instruction is exposed to the Haiku guest.
+> **Haiku R1/beta6 note:** If installing a prebuilt `.hpkg` directly, run `pkgman install wxqt_devel libsdl_devel` first as a workaround for a known Haiku R1/beta6 `requires` resolution bug.
+>
+> **QEMU/KVM testing:** Pass `-enable-kvm -cpu host` so the host CPU's `RDRAND` instruction is exposed to the Haiku guest.
 
 The package installs:
 - `apps/wxfirstwork` (with native Haiku app signature/version resources from `haiku/wxfirstwork.rdef`)
