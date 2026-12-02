@@ -1,3 +1,5 @@
+<img width="1100" height="734" alt="screenshot-2026-12-02_07-24-44-wxfirstwork" src="https://github.com/user-attachments/assets/b13464fe-c223-4004-a6fb-54f5bc17ab09" />
+
 # `wxfirstwork` — Golden Candlestick Protector
 - An open system controls reality
 
