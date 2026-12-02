@@ -23,8 +23,11 @@ The verified core detector and transmit timing are preserved verbatim from the o
 - **Strict Core / UI separation**: `src/core/` (`detector`, `hardware`, `engine`) and `src/gui/view_model.*` have **zero wxWidgets dependencies**, keeping headless unit tests and ASan/UBSan runs fast and clean.
 - **Thread-safe GUI marshaling**: Eliminates the original cross-thread `SetValue()`/`Refresh()` UB, non-atomic `finished` race, and detached `new std::thread` leak using `std::jthread`, `std::stop_token`, immutable `EngineSnapshot` value transfers, and coalesced `wxQueueEvent` (`wxThreadEvent`) notifications.
 - **Modernized "First Work" GUI**: Preserves the `"First Work"` window title, `START`/`stop` default-button toggling, and original status strings while adding live `2-6-8` / `1-8-6` sequence pill indicators, live telemetry counters, Reset & Clear Log controls, and a color-coded scrollable timestamped event log.
-- **Headless CLI mode**: Pass `--headless` (with optional `--count N`) to run without initializing wxWidgets/GTK—ideal for SSH sessions, logging, or scripted verification.
-
+- **Headless CLI mode**: Pass `--headless` (with optional `--count N`) to run without initializing wxWidgets/GTK—ideal for SSH sessions, logging, or scripted verification. 
+  An example of headless use: wxfirstwork --start --headless > /tmp/wxfirstwork.log & will run in the background started and without user
+  inteface and writing into the logfile. The tail -f /tmp/wxfirstwork.log terminal command will let you watch the logging
+  of the data, Control-c will terminate the tail command if woch to stop it.
+     
 ## Build & Test
 
 Requires an x86/x86-64 CPU with `RDRAND`, a C++23 compiler (GCC 14+ or Clang 18+), GNU Make, and wxWidgets (`wx-config`; tested with wxWidgets 3.4 on Linux/GTK3 and portable to Haiku OS).
