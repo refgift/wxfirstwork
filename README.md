@@ -5,6 +5,14 @@
 
 A modern **C++23 + wxWidgets 3.4** rewrite of `wxfirstwork` (Copyright 2013 Larry Bruce Daniel, Atlanta, Georgia), preserving the **"First Work"** desktop GUI, Linux & Haiku OS portability, and the **"Show Off C++"** craftsmanship under the **Principle of Local Certainty**.
 
+## Guiding Principle: "An open system controls reality"
+
+This maxim is derived from **Norbert Wiener**'s *Cybernetics: Or Control and Communication in the Animal and the Machine* (1948)—the companion discipline to Claude Shannon's information theory (1948)—and its central insight that **"the machine controls like the animal."**
+
+1. **Control in the animal and the machine (Wiener, 1948):** Living organisms do not merely react blindly; they maintain order against entropy by continuously sensing their surroundings, recognizing meaningful conditions, and issuing timely corrective actions. Wiener showed that a machine wired into the same **sense → recognize → act** feedback loop exercises control by the same principle as a living organism.
+2. **Open systems vs. closed systems:** A *closed* system is cut off from its environment and drifts passively toward disorder. An *open* system continuously exchanges information and energy with its environment—reading live external input rather than running in isolation.
+3. **Derivation in `wxfirstwork`:** Because `wxfirstwork` operates as an open feedback loop—continuously sampling live hardware entropy (`rdrand`), recognizing target states (`2 -> 6 -> 8` Candlestick, then `1 -> 8 -> 6` Endangerment), and responding with disciplined output timing (`transmit(IRON)`)—it follows Wiener's cybernetic loop from observation to timed action: **an open system controls reality.**
+
 ## Preserved Detector & Transmit Semantics
 
 The verified core detector and transmit timing are preserved verbatim from the original `wxfirstwork.cpp`:
