@@ -76,7 +76,7 @@ void cpu_pause_instruction() noexcept {
 void sleep_110us() noexcept {
     timespec req{};
     req.tv_sec = 0;
-    req.tv_nsec = 110'000'000; // 110 milliseconds
+    req.tv_nsec = 110'000'000'000; // 110 milliseconds
     timespec rem{};
     while (nanosleep(&req, &rem) == -1 && errno == EINTR) {
         req = rem;
