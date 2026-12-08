@@ -52,9 +52,9 @@ SAN_TARGET := $(BUILD_DIR)/wxfirstwork_test_san
 PREFIX ?= /usr/local
 MANDIR ?= $(PREFIX)/share/man/man1
 
-.PHONY: all test sanitize hpkg hpkg-stage clean install doc
+.PHONY: set test sanitize hpkg hpkg-stage clean install doc
 
-all: $(TARGET)
+set: $(TARGET)
 
 $(TARGET): $(CORE_OBJS) $(GUI_OBJS) $(MAIN_OBJ)
 	$(CXX) $(CXXFLAGS) -o $@ $^ $(WX_LIBS) $(LDFLAGS)
